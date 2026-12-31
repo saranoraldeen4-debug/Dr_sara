@@ -128,7 +128,7 @@
 
     .progress-fill {
       height: 100%;
-      width: 25%;
+      width: 20%;
       background: var(--burgundy);
       border-radius: 99px;
       transition: width 0.35s ease;
@@ -382,8 +382,8 @@
 
   <div class="progress-wrap">
     <div class="progress-label">
-      <span id="stepText">الخطوة 1 من 4: الهدف الأساسي</span>
-      <span id="stepPercent">25%</span>
+      <span id="stepText">الخطوة 1 من 5: الهدف الأساسي</span>
+      <span id="stepPercent">20%</span>
     </div>
     <div class="progress-bar">
       <div class="progress-fill" id="progressFill"></div>
@@ -416,6 +416,7 @@
       goal: '',
       skinType: '',
       sensitivity: '',
+      vitCAllergy: '',
       area: ''
     };
 
@@ -428,7 +429,7 @@
     };
 
     function setProgress(step, label) {
-      const pct = Math.min(step * 25, 100);
+      const pct = Math.min(step * 20, 100);
       progressFill.style.width = pct + '%';
       stepText.textContent = label;
       stepPercent.textContent = pct + '%';
@@ -465,8 +466,8 @@
     function startConsultation() {
       chatEl.innerHTML = '';
       state.step = 1;
-      setProgress(1, 'الخطوة 1 من 4: الهدف الأساسي');
-      addMessage('أهلاً بك يا غالية، معاك دكتورة سارة من Glowing by Khansa Tabidy. خلينا نمشي سوا في 4 خطوات سريعة عشان أطلع ليك أنسب خطة عناية لبشرتك.');
+      setProgress(1, 'الخطوة 1 من 5: الهدف الأساسي');
+      addMessage('أهلاً بك يا غالية، معاك دكتورة سارة من Glowing by Khansa Tabidy. خلينا نمشي سوا في 5 خطوات سريعة عشان أطلع ليك أنسب خطة عناية لبشرتك.');
       setTimeout(() => {
         addMessage('أول حاجة: شنو أكتر نتيجة حابة توصلي ليها الفترة الجاية؟');
         addOptions([
@@ -484,7 +485,7 @@
 
     function askSkinType() {
       state.step = 2;
-      setProgress(2, 'الخطوة 2 من 4: نوع البشرة');
+      setProgress(2, 'الخطوة 2 من 5: نوع البشرة');
       addMessage('ممتاز جداً. هسي قولي لي: طبيعة بشرتك شنو؟');
       addOptions([
         'دهنية',
@@ -499,7 +500,7 @@
 
     function askSensitivity() {
       state.step = 3;
-      setProgress(3, 'الخطوة 3 من 4: الحساسية');
+      setProgress(3, 'الخطوة 3 من 5: الحساسية العامة');
       addMessage('هل بشرتك بتتحسس بسرعة من المنتجات الجديدة أو بتتهيّج من الشمس؟');
       addOptions([
         'حساسة وبتتحسس بسرعة',
@@ -507,13 +508,27 @@
         'ما بتتحسس عادةً'
       ], (val) => {
         state.sensitivity = val;
+        askVitCAllergy();
+      });
+    }
+
+    function askVitCAllergy() {
+      state.step = 4;
+      setProgress(4, 'الخطوة 4 من 5: التحسس من فيتامين سي');
+      addMessage('سؤال مهم جداً لسلامة بشرتك: هل عندك تحسس من فيتامين سي (Vitamin C) أو المنتجات اللي بتحتوي عليه؟');
+      addOptions([
+        'أيوه، عندي تحسس من فيتامين سي',
+        'لا، ما عندي تحسس',
+        'ما متأكدة / ما جربته قبل كده'
+      ], (val) => {
+        state.vitCAllergy = val;
         askArea();
       });
     }
 
     function askArea() {
-      state.step = 4;
-      setProgress(4, 'الخطوة 4 من 4: منطقة التركيز');
+      state.step = 5;
+      setProgress(5, 'الخطوة 5 من 5: منطقة التركيز');
       addMessage('آخر سؤال: تركيزك الأساسي وين هسي؟');
       addOptions([
         'الوجه فقط',
@@ -547,17 +562,23 @@
     let lastSummaryText = '';
 
     function showPlan() {
-      setProgress(4, 'تم تجهيز خطة العناية الشخصية ✓');
+      setProgress(5, 'تم تجهيز خطة العناية الشخصية ✓');
       const recs = getRecommendedProducts();
       const recItemsHtml = recs.map(name => `<li><strong>${name}:</strong> ${products[name]}</li>`).join('');
       const recTextLines = recs.map(name => `- ${name}`).join('\n');
+
+      const hasVitCWarning = state.vitCAllergy.includes('أيوه') || state.vitCAllergy.includes('ما متأكدة');
+      const vitCNoteHtml = hasVitCWarning
+        ? `<div class="safety-note"><strong>تنبيه مهم (فيتامين سي):</strong> بما إنك ذكرتي «${state.vitCAllergy}»، ضروري تراجعي قائمة المكونات مع فريق المبيعات قبل الطلب عشان تتأكدي إنه المنتج مناسب ليك، واعملي اختبار حساسية صغير على منطقة صغيرة من الجلد قبل الاستخدام الكامل.</div>`
+        : '';
 
       lastSummaryText =
 `بطاقة خطة العناية الشخصية - دكتورة سارة
 البراند: Glowing by Khansa Tabidy
 • الهدف: ${state.goal}
 • نوع البشرة: ${state.skinType}
-• الحساسية: ${state.sensitivity}
+• الحساسية العامة: ${state.sensitivity}
+• التحسس من فيتامين سي: ${state.vitCAllergy}
 • المنطقة: ${state.area}
 
 المنتجات المقترحة:
@@ -574,6 +595,7 @@ ${recTextLines}`;
             <ul>
               <li><strong>الهدف الأساسي:</strong> ${state.goal}</li>
               <li><strong>نوع البشرة:</strong> ${state.skinType} (${state.sensitivity})</li>
+              <li><strong>التحسس من فيتامين سي:</strong> ${state.vitCAllergy}</li>
               <li><strong>منطقة التركيز:</strong> ${state.area}</li>
             </ul>
           </div>
@@ -581,6 +603,7 @@ ${recTextLines}`;
             <h3>المنتجات الأنسب ليك</h3>
             <ul>${recItemsHtml}</ul>
           </div>
+          ${vitCNoteHtml}
           <div class="safety-note">
             <strong>نصيحة دكتورة سارة:</strong> ابدئي دايماً باختبار حساسية بسيط (Patch Test) على جزء صغير من الجلد قبل الاستخدام الكامل، والتزمي بواقي الشمس صباحاً. النتيجة الحقيقية بتظهر بالتدريج مع الاستمرار.
           </div>
@@ -616,6 +639,8 @@ ${recTextLines}`;
 
       if (lower.includes('سعر') || lower.includes('بكم') || lower.includes('توصيل') || lower.includes('اطلب') || lower.includes('طلب')) {
         reply = 'الأسعار وتفاصيل التوصيل والعروض الحالية بتكون عند فريق المبيعات مباشرة. تقدري ترسلي ليهم ملخص خطتك عبر صفحتنا: glowingbykhansatabidy.carrd.co';
+      } else if (lower.includes('فيتامين') || lower.includes('سي') || lower.includes('vitamin c')) {
+        reply = 'لو عندك تحسس من فيتامين سي، الأفضل دايماً تتأكدي من مكونات المنتج مع فريق المبيعات قبل الاستخدام وتعملي اختبار حساسية صغير على الجلد أولاً.';
       } else if (lower.includes('double') || lower.includes('دبل') || lower.includes('تفتيح')) {
         reply = 'Double Glow ممتاز جداً للتفتيح وتوحيد اللون وإعطاء البشرة إشراقة واضحة مع الاستمرار، مع ضرورة استخدام واقي الشمس صباحاً.';
       } else if (lower.includes('velvet') || lower.includes('فلفت') || lower.includes('جفاف') || lower.includes('ترطيب')) {
